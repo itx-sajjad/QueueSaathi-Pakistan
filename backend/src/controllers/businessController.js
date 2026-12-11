@@ -1,0 +1,30 @@
+const h = require('../utils/asyncHandler');
+const { ok } = require('../utils/response');
+const org = require('../services/orgService');
+const br = require('../services/branchService');
+const analytics = require('../services/analyticsService');
+
+const ip = (req) => req.ip;
+exports.createOrg = h(async (req, res) => ok(res, await org.createOrganisation(req.user, req.body, ip(req)), 201));
+exports.myOrgs = h(async (req, res) => ok(res, await org.listMine(req.user)));
+exports.getOrg = h(async (req, res) => ok(res, await org.getOrganisation(req.user, req.params.orgId)));
+exports.updateOrg = h(async (req, res) => ok(res, await org.updateOrganisation(req.user, req.params.orgId, req.body, ip(req))));
+exports.addDoc = h(async (req, res) => ok(res, await org.addDocument(req.user, req.params.orgId, req.body, ip(req)), 201));
+exports.listDocs = h(async (req, res) => ok(res, await org.listDocuments(req.user, req.params.orgId)));
+exports.listMembers = h(async (req, res) => ok(res, await org.listMembers(req.user, req.params.orgId)));
+exports.addMember = h(async (req, res) => ok(res, await org.addMember(req.user, req.params.orgId, req.body, ip(req)), 201));
+exports.updateMember = h(async (req, res) => { await org.updateMember(req.user, req.params.orgId, req.params.memberId, req.body, ip(req)); ok(res, { message: 'Updated' }); });
+exports.removeMember = h(async (req, res) => { await org.removeMember(req.user, req.params.orgId, req.params.memberId, ip(req)); ok(res, { message: 'Removed' }); });
+exports.analytics = h(async (req, res) => ok(res, await analytics.organisationAnalytics(req.user, req.params.orgId, { branchId: req.query.branchId ? Number(req.query.branchId) : undefined })));
+
+exports.listBranches = h(async (req, res) => ok(res, await br.listBranches(req.user, req.params.orgId)));
+exports.createBranch = h(async (req, res) => ok(res, await br.createBranch(req.user, req.params.orgId, req.body, ip(req)), 201));
+exports.updateBranch = h(async (req, res) => ok(res, await br.updateBranch(req.user, req.params.branchId, req.body, ip(req))));
+exports.getHours = h(async (req, res) => ok(res, await br.getHours(req.user, req.params.branchId)));
+exports.setHours = h(async (req, res) => ok(res, await br.setHours(req.user, req.params.branchId, req.body, ip(req))));
+exports.listServices = h(async (req, res) => ok(res, await br.listServices(req.user, req.params.branchId)));
+exports.createService = h(async (req, res) => ok(res, await br.createService(req.user, req.params.branchId, req.body, ip(req)), 201));
+exports.updateService = h(async (req, res) => ok(res, await br.updateService(req.user, req.params.serviceId, req.body, ip(req))));
+exports.listCounters = h(async (req, res) => ok(res, await br.listCounters(req.user, req.params.branchId)));
+exports.createCounter = h(async (req, res) => ok(res, await br.createCounter(req.user, req.params.branchId, req.body, ip(req)), 201));
+exports.updateCounter = h(async (req, res) => ok(res, await br.updateCounter(req.user, req.params.counterId, req.body, ip(req))));
